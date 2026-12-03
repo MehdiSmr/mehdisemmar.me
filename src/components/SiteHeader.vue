@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { lang, setLang } from '../composables/useLang'
 import { content, links } from '../data/content'
+import ThemeToggle from './ThemeToggle.vue'
 
 const d = computed(() => content[lang.value])
 const route = useRoute()
@@ -18,6 +19,8 @@ const at = (base: string) =>
 <template>
   <header class="head">
     <RouterLink class="name" to="/">mehdi semmar</RouterLink>
+
+    <ThemeToggle class="theme" />
 
     <div class="right">
       <nav class="nav" aria-label="Sections">
@@ -52,12 +55,21 @@ const at = (base: string) =>
 </template>
 
 <style scoped>
+/* Equal outer columns keep the toggle at the true middle of the header. */
 .head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 24px;
-  flex-wrap: wrap;
+}
+
+.name {
+  justify-self: start;
+}
+
+/* The icon is taller than the text; this stops it adding to the header. */
+.theme {
+  margin: -8px 0;
 }
 
 .name {
@@ -67,6 +79,7 @@ const at = (base: string) =>
 }
 
 .right {
+  justify-self: end;
   display: flex;
   align-items: baseline;
   gap: 28px;
@@ -107,9 +120,22 @@ const at = (base: string) =>
   color: var(--gray);
 }
 
-@media (max-width: 560px) {
+/* Too narrow for one row: name and toggle stay up top, the links drop below. */
+@media (max-width: 960px) {
   .right {
-    width: 100%;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .head {
+    column-gap: 8px;
+  }
+
+  .right {
+    justify-self: stretch;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 16px;
   }

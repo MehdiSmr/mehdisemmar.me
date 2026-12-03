@@ -11,6 +11,16 @@
   /* Code only, where character alignment matters. Nothing else uses it. */
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+
+/* Set on <html> by useTheme.ts, and before first paint by index.html. */
+:root[data-theme='dark'] {
+  --ground: #0e0e0e;
+  --ink: #ededed;
+  --gray: #808080;
+  --hairline: #2a2a2a;
+  color-scheme: dark;
 }
 
 *,
@@ -187,4 +197,10 @@ body::-webkit-scrollbar {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* These diagrams are transparent with dark labels, so they keep a white sheet. */
+:root[data-theme='dark']
+  img:is([src$='arch1.png'], [src$='sam3d.png'], [src$='free_masks.png']) {
+  background: #fff;
 }
