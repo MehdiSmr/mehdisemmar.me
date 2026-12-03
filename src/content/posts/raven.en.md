@@ -116,28 +116,11 @@ For volume I built a from-scratch geometric-primitives library: 23 shape fitters
 paraboloids), each taking the point cloud and returning a full triangulated mesh
 plus a volume and an error estimate. It fits every shape, sorts by RMSE, and
 returns the best one, and it reports that error alongside the volume so
-downstream users get a confidence signal instead of a bare number. The fitters
-are ordered by domain knowledge, hemisphere and ellipsoid and paraboloid first,
-because that's genuinely what a raked leaf pile looks like.
+downstream users get a confidence signal instead of a bare number.
 
-But there's a fundamental flaw in that approach, and chasing it led to the most
-ambitious thing I built. A single camera only ever sees the front half of a
-pile. Fit a primitive to that half-shell and you systematically misjudge the
-volume. So I built an eleven-stage Poisson surface reconstruction pipeline to
-reconstruct the occluded back of the pile. It fits the ground plane with RANSAC,
-finds the contact curve where the pile meets the road, identifies the crest line
-(the silhouette horizon beyond which nothing is observed), computes geodesic
-distances over the visible surface, then makes a symmetry assumption, that
-surface steepness is a function of distance from the crest regardless of
-direction, fits a Gaussian profile to the observed surface, and uses it to
-predict the gradients of the surface it never saw. From there it assembles a
-sparse Laplacian, applies boundary conditions from the observed depth and the
-ground contact, and solves a Poisson equation for a complete depth map of the
-whole pile, front and back.
-
-That piece is research-grade and fully documented. It's the work I learned the
-most from, and, as it turned out, the last big thing I built before the ground
-shifted under me.
+But a single camera only ever sees the front of a pile, so fitting a shape to
+that half systematically misjudges the volume. SAM3D is what solved this, by
+reconstructing the full object, hidden back included.
 
 About three weeks before the end of my internship, Meta published SAM3 and
 SAM3D. I remember reading the papers and feeling my stomach drop, because it was
@@ -145,8 +128,8 @@ instantly obvious they were a real leap, and that a lot of what I'd spent months
 building could suddenly be done zero-shot, and done better. SAM3 could segment
 the leaf pile straight from the text prompt "leaf pile", no trained model, no
 synthetic dataset, no feature-differencing trick. SAM3D could take that mask and
-generate a full 3D reconstruction, which is exactly the occluded-geometry
-problem my Poisson pipeline had been fighting from the other direction.
+generate a full 3D reconstruction, which is exactly that occluded-geometry
+problem.
 
 So I made the call that stung but was obviously the right one: I swapped the
 final pipeline over to SAM3 for segmentation and SAM3D for the 3D generation,

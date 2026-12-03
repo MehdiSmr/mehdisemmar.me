@@ -133,31 +133,11 @@ comme les hémisphères, les ellipsoïdes et les paraboloïdes), chacun prenant 
 nuage de points et renvoyant un maillage triangulé complet, un volume et une
 estimation d'erreur. Elle ajuste chaque forme, trie par RMSE, et renvoie la
 meilleure, en rapportant cette erreur à côté du volume pour que les utilisateurs
-en aval aient un signal de confiance plutôt qu'un simple chiffre. Les ajusteurs
-sont ordonnés selon des connaissances du domaine, hémisphère, ellipsoïde et
-paraboloïde en premier, parce que c'est vraiment à ça que ressemble un tas de
-feuilles ratissé.
+en aval aient un signal de confiance plutôt qu'un simple chiffre.
 
-Mais il y a une faille fondamentale dans cette approche, et c'est en la
-poursuivant que j'ai construit la chose la plus ambitieuse du projet. Une seule
-caméra ne voit jamais que la moitié avant d'un tas. Ajuste une primitive sur
-cette demi-coquille et tu estimes systématiquement mal le volume. J'ai donc
-construit un pipeline de reconstruction de surface de Poisson en onze étapes pour
-reconstruire l'arrière occulté du tas. Il ajuste le plan du sol par RANSAC,
-trouve la courbe de contact où le tas touche le sol, identifie la ligne de crête
-(l'horizon de silhouette au-delà duquel rien n'est observé), calcule des
-distances géodésiques sur la surface visible, puis pose une hypothèse de
-symétrie, à savoir que la pente de la surface est fonction de la distance à la
-crête, peu importe la direction, ajuste un profil gaussien à la surface observée,
-et l'utilise pour prédire les gradients de la surface qu'il n'a jamais vue. À
-partir de là, il assemble un Laplacien creux, applique des conditions aux limites
-tirées de la profondeur observée et du contact avec le sol, et résout une
-équation de Poisson pour obtenir une carte de profondeur complète du tas, avant
-et arrière.
-
-Cette partie est de niveau recherche et entièrement documentée. C'est ce qui m'a
-le plus appris, et, comme les choses ont tourné, la dernière grosse chose que
-j'ai construite avant que le sol ne se dérobe sous mes pieds.
+Mais une seule caméra ne voit jamais que l'avant d'un tas, alors ajuster une forme
+sur cette moitié fait systématiquement mal estimer le volume. C'est SAM3D qui a
+réglé ça, en reconstruisant l'objet au complet, arrière caché compris.
 
 Environ trois semaines avant la fin de mon stage, Meta a publié SAM3 et SAM3D. Je
 me souviens d'avoir lu les articles et d'avoir eu l'estomac noué, parce qu'il
@@ -166,9 +146,8 @@ partie de ce que j'avais passé des mois à construire pouvait désormais se fai
 en zero-shot, et mieux. SAM3 pouvait segmenter le tas de feuilles directement à
 partir du prompt textuel « leaf pile », sans modèle entraîné, sans jeu de données
 synthétique, sans l'astuce du différentiel de caractéristiques. SAM3D pouvait
-prendre ce masque et générer une reconstruction 3D complète, soit exactement le
-problème de géométrie occultée que mon pipeline de Poisson combattait par l'autre
-bout.
+prendre ce masque et générer une reconstruction 3D complète, soit exactement ce
+problème de géométrie occultée.
 
 J'ai donc pris la décision qui faisait mal mais qui était clairement la bonne :
 j'ai basculé le pipeline final vers SAM3 pour la segmentation et SAM3D pour la
